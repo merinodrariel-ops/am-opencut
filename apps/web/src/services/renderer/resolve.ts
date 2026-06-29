@@ -224,6 +224,7 @@ async function resolveVideoNode({
 	return {
 		...visualState,
 		source: frame.canvas,
+		sourceContentHash: `video:${node.params.mediaId}:${frame.timestamp}:${frame.duration}`,
 		sourceWidth: frame.canvas.width,
 		sourceHeight: frame.canvas.height,
 	};
@@ -434,6 +435,7 @@ async function resolveBackdropSource({
 
 		return {
 			source: frame.canvas,
+			contentHash: `video-backdrop:${node.params.mediaId}:${frame.timestamp}:${frame.duration}`,
 			width: frame.canvas.width,
 			height: frame.canvas.height,
 		};

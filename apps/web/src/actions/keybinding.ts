@@ -32,11 +32,39 @@ export function isKey(value: string): value is Key {
 	return KEY_SET.has(value);
 }
 
+const MODIFIER_KEYS = [
+	"ctrl",
+	"alt",
+	"shift",
+	"ctrl+shift",
+	"alt+shift",
+	"ctrl+alt",
+	"ctrl+alt+shift",
+] as const;
+
+const MODIFIER_KEY_SET: ReadonlySet<string> = new Set(MODIFIER_KEYS);
+
 export type ModifierBasedShortcutKey = `${ModifierKeys}+${Key}`;
 // Singular keybindings (these will be disabled when an input-ish area has been focused)
 export type SingleCharacterShortcutKey = `${Key}`;
 
 export type ShortcutKey = ModifierBasedShortcutKey | SingleCharacterShortcutKey;
+
+export function isShortcutKey(value: string): value is ShortcutKey {
+	if (isKey(value)) {
+		return true;
+	}
+
+	const lastSeparatorIndex = value.lastIndexOf("+");
+	if (lastSeparatorIndex === -1) {
+		return false;
+	}
+
+	const modifiers = value.slice(0, lastSeparatorIndex);
+	const key = value.slice(lastSeparatorIndex + 1);
+
+	return MODIFIER_KEY_SET.has(modifiers) && isKey(key);
+}
 
 export type KeybindingConfig = {
 	[key in ShortcutKey]?: TActionWithOptionalArgs;

@@ -54,6 +54,7 @@ export type ExternalTextureDescriptor = {
 	kind: "external";
 	id: string;
 	source: CanvasImageSource;
+	contentHash?: string;
 	width: number;
 	height: number;
 };

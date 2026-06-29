@@ -17,6 +17,7 @@ export type BlurBackgroundNodeParams = {
 
 export type BackdropSource = {
 	source: CanvasImageSource;
+	contentHash?: string;
 	width: number;
 	height: number;
 };

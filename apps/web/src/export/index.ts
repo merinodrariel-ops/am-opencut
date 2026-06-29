@@ -33,6 +33,37 @@ export interface ExportState {
 	result: ExportResult | null;
 }
 
+function normalizeEvenDimension(value: number): number {
+	return Math.max(2, Math.round(value / 2) * 2);
+}
+
+export function getNormalizedExportDimensions({
+	format,
+	width,
+	height,
+}: {
+	format: ExportFormat;
+	width: number;
+	height: number;
+}): {
+	width: number;
+	height: number;
+	wasAdjusted: boolean;
+} {
+	if (format !== "mp4") {
+		return { width, height, wasAdjusted: false };
+	}
+
+	const normalizedWidth = normalizeEvenDimension(width);
+	const normalizedHeight = normalizeEvenDimension(height);
+
+	return {
+		width: normalizedWidth,
+		height: normalizedHeight,
+		wasAdjusted: normalizedWidth !== width || normalizedHeight !== height,
+	};
+}
+
 export function getExportMimeType({
 	format,
 }: {

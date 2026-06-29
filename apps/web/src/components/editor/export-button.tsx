@@ -18,6 +18,7 @@ import {
 	getExportMimeType,
 	getExportFileExtension,
 	downloadBuffer,
+	getNormalizedExportDimensions,
 } from "@/export";
 import { Check, Copy, Download, RotateCcw } from "lucide-react";
 import {
@@ -110,6 +111,11 @@ function ExportPopover({
 	const [shouldIncludeAudio, setShouldIncludeAudio] = useState<boolean>(
 		DEFAULT_EXPORT_OPTIONS.includeAudio ?? true,
 	);
+	const exportDimensions = getNormalizedExportDimensions({
+		format,
+		width: activeProject.settings.canvasSize.width,
+		height: activeProject.settings.canvasSize.height,
+	});
 
 	const handleExport = async () => {
 		if (!activeProject) return;
@@ -253,6 +259,16 @@ function ExportPopover({
 								</div>
 
 								<div className="p-3 pt-0">
+									{exportDimensions.wasAdjusted && format === "mp4" && (
+										<p className="text-muted-foreground mb-3 text-xs">
+											MP4 rounds canvas size to even numbers for H.264:
+											{" "}
+											{activeProject.settings.canvasSize.width}x
+											{activeProject.settings.canvasSize.height}
+											{" -> "}
+											{exportDimensions.width}x{exportDimensions.height}
+										</p>
+									)}
 									<Button onClick={handleExport} className="w-full gap-2">
 										<Download className="size-4" />
 										Export

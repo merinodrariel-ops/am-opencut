@@ -6,6 +6,7 @@ import type { MediaAsset } from "@/media/types";
 import { readVideoFile } from "./mediabunny";
 import type { VideoFileData } from "./mediabunny";
 import { renderThumbnailDataUrl } from "./thumbnail";
+import { isLikelyApplePhotosVideoPosterFile } from "./apple-photos";
 
 export interface ProcessedMediaAsset extends Omit<MediaAsset, "id"> {}
 
@@ -127,6 +128,13 @@ export async function processMediaAssets({
 
 		try {
 			if (fileType === "image") {
+				if (isLikelyApplePhotosVideoPosterFile({ file })) {
+					toast.warning(`Imported ${file.name} as an image`, {
+						description:
+							"This looks like a still image provided by the Photos app, not the original video. Export the original video from Photos or import it from Finder.",
+					});
+				}
+
 				const result = await generateImageThumbnail({ imageFile: file });
 				thumbnailUrl = result.thumbnailUrl;
 				width = result.width;

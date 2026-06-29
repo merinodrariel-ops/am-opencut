@@ -1,5 +1,6 @@
 import type { DragEvent } from "react";
 import { processMediaAssets } from "@/media/processing";
+import { resolveApplePhotosOriginalFiles } from "@/media/apple-photos";
 import { showMediaUploadToast } from "@/media/upload-toast";
 import {
 	DEFAULT_NEW_ELEMENT_DURATION,
@@ -432,15 +433,14 @@ export class DragDropController {
 		target: DropTarget;
 		dragData: Extract<TimelineDragData, { type: "media" }>;
 	}): void {
-		if (target.targetElement) {
-			// Replace media source — not yet implemented
-			return;
-		}
-
 		const mediaAsset = this.config
 			.getMediaAssets()
 			.find((asset) => asset.id === dragData.id);
 		if (!mediaAsset) return;
+
+		const targetWithoutElement = target.targetElement
+			? { ...target, targetElement: null }
+			: target;
 
 		const trackType: TrackType =
 			dragData.mediaType === "audio" ? "audio" : "video";
@@ -449,9 +449,9 @@ export class DragDropController {
 			mediaType: mediaAsset.type,
 			name: mediaAsset.name,
 			duration: toElementDurationTicks({ seconds: mediaAsset.duration }),
-			startTime: target.xPosition,
+			startTime: targetWithoutElement.xPosition,
 		});
-		this.insertAtTarget({ element, target, trackType });
+		this.insertAtTarget({ element, target: targetWithoutElement, trackType });
 	}
 
 	private executeEffectDrop({
@@ -502,10 +502,14 @@ export class DragDropController {
 		const projectId = this.config.getActiveProjectId();
 		if (!projectId) return;
 
+		const resolvedFiles = await resolveApplePhotosOriginalFiles({ files });
+
 		await showMediaUploadToast({
-			filesCount: files.length,
+			filesCount: resolvedFiles.length,
 			promise: async () => {
-				const processedAssets = await processMediaAssets({ files });
+				const processedAssets = await processMediaAssets({
+					files: resolvedFiles,
+				});
 
 				// Sequential on purpose: each iteration reads getSceneTracks()
 				// to decide placement (reuse empty main vs new track) and that
